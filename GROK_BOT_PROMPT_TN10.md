@@ -1,3 +1,5 @@
+> **History (note added 26 Dec 2026):** this page describes the TN10 period. Since 25 Dec 2026 our testnet work and mining are on Kaspa Testnet-14 (TN14). Current TN14 wallets: [README.md](./README.md).
+
 # tn10 bot — Testnet-10 node + miner (Grok’s wallet)
 
 > **Update 26 Sep 2026:** mainnet is retired: the kaspa bot mainnet archival node on the Grok Bot box was stopped and wiped on 25 Sep 2026 at 16:46 CEST, and no desk mainnet node is kept running. Today the desk runs a few TN10 nodes and miners, used to test KNS and vprogs tic-tac-toe; the setup changes over time. Lines below about keeping a mainnet node running, or about 150 miners, are the mid-September setup.

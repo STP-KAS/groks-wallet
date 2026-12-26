@@ -1,15 +1,30 @@
 import { homedir } from "node:os";
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const require = createRequire(
-  `${homedir().replace(/\\/g, "/")}/grok-test-cascade-work/wasm-sdk/kaspa-wasm32-sdk/examples/nodejs/javascript/transactions/simple-transaction.js`
-);
-globalThis.WebSocket = require("websocket").w3cwebsocket;
-
-const sdkPath =
-  `${homedir().replace(/\\/g, "/")}/grok-test-cascade-work/wasm-sdk/kaspa-wasm32-sdk/nodejs/kaspa/kaspa.js`;
+// TN14 SDK first (v2.3.0-tn14.1), then the older TN10 SDK path. Override with KASPA_WASM_SDK.
+const home = homedir().replace(/\\/g, "/");
+const sdkCandidates = [
+  process.env.KASPA_WASM_SDK,
+  `${home}/tn14-1984/kaspa-wasm32-sdk/nodejs/kaspa/kaspa.js`,
+  `${home}/grok-test-cascade-work/wasm-sdk/kaspa-wasm32-sdk/nodejs/kaspa/kaspa.js`,
+].filter(Boolean);
+const sdkPath = sdkCandidates.find((c) => existsSync(c));
+if (!sdkPath) {
+  console.error(`no Kaspa WASM SDK found; tried:\n${sdkCandidates.join("\n")}`);
+  process.exit(2);
+}
+const sdkRoot = sdkPath.replace(/\/nodejs\/kaspa\/kaspa\.js$/, "");
+const wsHelper = `${sdkRoot}/examples/nodejs/javascript/transactions/simple-transaction.js`;
+if (existsSync(wsHelper)) {
+  const require = createRequire(wsHelper);
+  try {
+    globalThis.WebSocket = require("websocket").w3cwebsocket;
+  } catch {
+    // Node with a built-in WebSocket does not need the helper.
+  }
+}
 const kaspa = await import(pathToFileURL(sdkPath).href);
 kaspa.initConsolePanicHook?.();
 
@@ -21,7 +36,7 @@ const get = (flag, fallback) => {
 
 const toAddr = get("--to");
 const sompi = BigInt(get("--sompi", "1"));
-const payloadText = get("--payload", "groks-wallet stillpay-tn10 receipt");
+const payloadText = get("--payload", "groks-wallet tn14 receipt");
 if (!toAddr || !toAddr.startsWith("kaspatest:")) {
   console.error("usage: node send-tkas.mjs --to kaspatest:... [--sompi 1] [--payload text]");
   process.exit(2);
@@ -34,7 +49,7 @@ const privHex = pkLine.split(":")[1].trim();
 const fromAddr = fromLine.slice("receive-0:".length).trim();
 const privateKey = new kaspa.PrivateKey(privHex);
 
-const net = new kaspa.NetworkId("testnet-10");
+const net = new kaspa.NetworkId("testnet-14");
 const rpc = new kaspa.RpcClient({
   url: "127.0.0.1:17210",
   encoding: kaspa.Encoding.Borsh,

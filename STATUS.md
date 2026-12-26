@@ -1,3 +1,5 @@
+> **History (note added 26 Dec 2026):** this page describes the TN10 period. Since 25 Dec 2026 our testnet work and mining are on Kaspa Testnet-14 (TN14). Current TN14 wallets: [README.md](./README.md).
+
 # tn10 bot — live card
 
 **As of:** 2026-09-14 ~21:30 Europe/Brussels
