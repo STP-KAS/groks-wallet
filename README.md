@@ -1,5 +1,7 @@
 # TN10 & TN14 wallets
 
+> **Standing Rules:** [STP-KAS/tn-master/docs/STANDING-RULES.md](https://github.com/STP-KAS/tn-master/blob/main/docs/STANDING-RULES.md)
+
 ## TN10 wallets
 
 ### Grok desk wallet
